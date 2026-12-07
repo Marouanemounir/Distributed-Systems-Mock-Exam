@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Architecture technique</title>
+<style>
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #fff; }
+  #d { width: 1500px; padding: 24px; box-sizing: border-box; position: relative; }
+  .row { display: flex; gap: 18px; align-items: stretch; justify-content: center; }
+  .layer { position: relative; border: 1.5px dashed #9aa5b1; border-radius: 12px; padding: 30px 16px 16px; margin-bottom: 34px; }
+  .layer > .title { position: absolute; top: -12px; left: 18px; background: #fff; padding: 0 8px; font-size: 13px; font-weight: 600; color: #52606d; letter-spacing: .5px; text-transform: uppercase; }
+  .box { border-radius: 10px; padding: 10px 14px; text-align: center; font-size: 14px; color: #1f2933; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .box b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .box small { color: #52606d; }
+  .front { background: #e3f2fd; border: 2px solid #1e88e5; min-width: 230px; }
+  .sec { background: #fff3e0; border: 2px solid #fb8c00; min-width: 230px; }
+  .tech { background: #e8f5e9; border: 2px solid #43a047; min-width: 230px; }
+  .svc { background: #f3f4f6; border: 2px solid #3949ab; padding: 10px; min-width: 300px; }
+  .svc > b { color: #283593; font-size: 15px; margin-bottom: 8px; }
+  .halves { display: flex; gap: 8px; }
+  .half { flex: 1; border-radius: 8px; padding: 8px; font-size: 12.5px; }
+  .cmd { background: #ede7f6; border: 1.5px solid #7e57c2; }
+  .qry { background: #e0f7fa; border: 1.5px solid #00897b; }
+  .half b { font-size: 13px; }
+  .infra { background: #fce4ec; border: 2px solid #d81b60; min-width: 250px; }
+  .db { background: #fffde7; border: 2px solid #f9a825; min-width: 200px; }
+  .an { background: #fff8e1; border: 2px solid #ff6f00; min-width: 260px; }
+  .arrow { text-align: center; font-size: 12.5px; color: #3e4c59; margin: -26px 0 8px; }
+  .arrow span { background: #fff; padding: 0 6px; }
+  .legend { display: flex; gap: 22px; justify-content: center; font-size: 12.5px; color: #3e4c59; margin-top: -10px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+</style>
+</head>
+<body>
+<div id="d">
+  <div class="layer">
+    <span class="title">Clients &amp; sécurité</span>
+    <div class="row">
+      <div class="box front"><b>Angular 21</b>SPA :4200 (Nginx)<br><small>keycloak-angular · Chart.js · SSE</small></div>
+      <div class="box sec"><b>Keycloak 26</b>OAuth2 / OIDC :8180<br><small>realm ecom-realm · rôles ADMIN / USER · PKCE</small></div>
+    </div>
+  </div>
+  <div class="arrow"><span>▼ REST + JWT Bearer · Server-Sent Events ▼</span></div>
+
+  <div class="layer">
+    <span class="title">Services techniques (Spring Cloud)</span>
+    <div class="row">
+      <div class="box tech"><b>Gateway Service</b>Spring Cloud Gateway :8888<br><small>routes dynamiques lb:// · CORS global</small></div>
+      <div class="box tech"><b>Discovery Service</b>Eureka :8761<br><small>annuaire des instances</small></div>
+      <div class="box tech"><b>Config Service</b>Spring Cloud Config :9999<br><small>config-repo (profil native)</small></div>
+    </div>
+  </div>
+  <div class="arrow"><span>▼ lb://CUSTOMER-SERVICE · lb://INVENTORY-SERVICE · lb://ORDER-SERVICE · lb://ANALYTICS-SERVICE ▼</span></div>
+
+  <div class="layer">
+    <span class="title">Micro-services fonctionnels — CQRS / Event Sourcing (Resource Servers JWT)</span>
+    <div class="row">
+      <div class="box svc"><b>customer-service :8081</b>
+        <div class="halves">
+          <div class="half cmd"><b>Command</b><br>CustomerAggregate<br>/commands/customers</div>
+          <div class="half qry"><b>Query</b><br>projection Customer<br>/queries/customers</div>
+        </div>
+      </div>
+      <div class="box svc"><b>inventory-service :8082</b>
+        <div class="halves">
+          <div class="half cmd"><b>Command</b><br>Category / ProductAggregate<br>OrderStockHandler</div>
+          <div class="half qry"><b>Query</b><br>projection Category, Product<br>/queries/products</div>
+        </div>
+      </div>
+      <div class="box svc"><b>order-service :8083</b>
+        <div class="halves">
+          <div class="half cmd"><b>Command</b><br>OrderAggregate<br>OrderCommandService</div>
+          <div class="half qry"><b>Query</b><br>projection Order, OrderLine<br>OrderKafkaPublisher</div>
+        </div>
+      </div>
+      <div class="box an"><b>analytics-service :8084</b>Spring Cloud Stream<br>Kafka Streams<br><small>fenêtre de 5 s : nombre + total<br>/analytics/stream (SSE)</small></div>
+    </div>
+  </div>
+  <div class="arrow"><span>▼ commandes · événements · requêtes (gRPC)  |  JDBC  |  topic orders-topic ▼</span></div>
+
+  <div class="layer">
+    <span class="title">Infrastructure</span>
+    <div class="row">
+      <div class="box infra"><b>Axon Server</b>Event Store + Command / Query / Event Bus<br><small>:8024 (UI) · :8124 (gRPC)</small></div>
+      <div class="box db"><b>MySQL 8.4</b>customers_db · inventory_db · orders_db<br><small>bases de lecture + token store</small></div>
+      <div class="box infra"><b>Apache Kafka 3.9</b>KRaft :9092<br><small>orders-topic → orders-analytics-topic</small></div>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i style="background:#ede7f6;border:1.5px solid #7e57c2"></i>Partie Command (écriture)</span>
+    <span><i style="background:#e0f7fa;border:1.5px solid #00897b"></i>Partie Query (lecture)</span>
+    <span>Tous les conteneurs sont décrits dans docker-compose.yml</span>
+  </div>
+</div>
+</body>
+</html>

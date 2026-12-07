@@ -1,0 +1,49 @@
+classDiagram
+    direction LR
+    class OrderCommandController {
+        +create(OrderRequestDTO) CompletableFuture
+        +changeStatus(id, OrderStatusRequestDTO)
+        +events(id) Stream
+    }
+    class OrderCommandService {
+        -CommandGateway commandGateway
+        -QueryGateway queryGateway
+        +createOrder(OrderRequestDTO)
+    }
+    class OrderAggregate {
+        <<Aggregate>>
+        -String orderId
+        -String customerId
+        -OrderStatus status
+        -List~OrderLineDTO~ lines
+        +OrderAggregate(CreateOrderCommand)
+        +handle(ChangeOrderStatusCommand)
+        +on(OrderCreatedEvent)
+        +on(OrderStatusChangedEvent)
+    }
+    class OrderEventHandler {
+        <<Projection>>
+        +on(OrderCreatedEvent)
+        +on(OrderStatusChangedEvent)
+    }
+    class OrderQueryHandler {
+        +on(GetAllOrdersQuery) List
+        +on(GetOrderByIdQuery) OrderResponseDTO
+    }
+    class OrderKafkaPublisher {
+        +on(OrderCreatedEvent)
+    }
+    class OrderQueryController {
+        +orders() CompletableFuture
+        +order(id) CompletableFuture
+    }
+    class OrderRepository {
+        <<JpaRepository>>
+    }
+    OrderCommandController --> OrderCommandService
+    OrderCommandService ..> OrderAggregate : CreateOrderCommand
+    OrderAggregate ..> OrderEventHandler : OrderCreatedEvent
+    OrderAggregate ..> OrderKafkaPublisher : OrderCreatedEvent
+    OrderEventHandler --> OrderRepository
+    OrderQueryHandler --> OrderRepository
+    OrderQueryController ..> OrderQueryHandler : GetAllOrdersQuery

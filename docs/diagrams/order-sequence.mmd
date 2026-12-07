@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor U as Utilisateur
+    participant NG as Angular
+    participant GW as Gateway
+    participant OC as order-service<br/>(Command)
+    participant AX as Axon Server
+    participant CQ as customer / inventory<br/>(Query)
+    participant OA as OrderAggregate
+    participant OQ as order-service<br/>(Query)
+    participant IC as inventory-service<br/>(Command)
+    participant K as Kafka
+    participant AN as analytics-service
+
+    U->>NG: Valider la commande
+    NG->>GW: POST /ORDER-SERVICE/commands/orders (Bearer JWT)
+    GW->>OC: lb://ORDER-SERVICE
+    OC->>AX: GetCustomerByIdQuery, GetProductByIdQuery
+    AX->>CQ: routage des requêtes
+    CQ-->>OC: CustomerDTO, ProductDTO (prix, stock, état)
+    OC->>AX: CreateOrderCommand
+    AX->>OA: @CommandHandler
+    OA-->>AX: OrderCreatedEvent (Event Store)
+    AX-->>OC: id de la commande
+    OC-->>NG: 200 orderId
+    par Projections asynchrones
+        AX->>OQ: OrderCreatedEvent -> orders_db
+    and Choregraphie du stock
+        AX->>IC: OrderCreatedEvent -> DecreaseProductStockCommand
+    and Analytique
+        AX->>OC: OrderKafkaPublisher -> orders-topic
+        OC->>K: OrderKafkaEvent
+        K->>AN: KStream fenêtre 5 s (count, total)
+        AN-->>NG: SSE /analytics/stream
+    end
