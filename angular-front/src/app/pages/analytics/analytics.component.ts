@@ -34,7 +34,9 @@ export class AnalyticsComponent implements AfterViewInit, OnDestroy {
       options: {
         animation: false,
         responsive: true,
+        maintainAspectRatio: false,
         scales: {
+          x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
           y: { beginAtZero: true, title: { display: true, text: 'Nombre' } },
           y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'MAD' } }
         }

@@ -24,6 +24,10 @@ export class OrdersComponent implements OnInit {
     CREATED: 'Creee', ACTIVATED: 'Activee', CANCELLED: 'Abandonnee',
     IN_PREPARATION: 'En preparation', SHIPPED: 'Expediee', DELIVERED: 'Livree'
   };
+  readonly actionLabels: Record<OrderStatus, string> = {
+    CREATED: 'Creer', ACTIVATED: 'Activer', CANCELLED: 'Annuler',
+    IN_PREPARATION: 'Preparer', SHIPPED: 'Expedier', DELIVERED: 'Livrer'
+  };
   readonly statusClasses: Record<OrderStatus, string> = {
     CREATED: 'bg-secondary', ACTIVATED: 'bg-primary', CANCELLED: 'bg-danger',
     IN_PREPARATION: 'bg-warning text-dark', SHIPPED: 'bg-info text-dark', DELIVERED: 'bg-success'

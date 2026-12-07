@@ -36,7 +36,7 @@
             <td class="text-nowrap">
               @for (next of nextStatuses[o.status]; track next) {
                 <button class="btn btn-sm me-1" [class]="next === 'CANCELLED' ? 'btn-outline-danger' : 'btn-outline-primary'"
-                        (click)="changeStatus(o, next)">{{ statusLabels[next] }}</button>
+                        (click)="changeStatus(o, next)">{{ actionLabels[next] }}</button>
               }
             </td>
           }
