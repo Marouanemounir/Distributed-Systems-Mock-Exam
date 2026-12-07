@@ -47,7 +47,7 @@
             </dependency>
             <dependency>
                 <groupId>org.axonframework</groupId>
-                <artifactId>axon-messaging</artifactId>
+                <artifactId>axon-modelling</artifactId>
                 <version>${axon.version}</version>
             </dependency>
             <dependency>
