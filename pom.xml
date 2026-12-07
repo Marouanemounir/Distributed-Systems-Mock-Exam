@@ -21,6 +21,7 @@
     <modules>
         <module>core-api</module>
         <module>customer-service</module>
+        <module>inventory-service</module>
     </modules>
 
     <properties>
