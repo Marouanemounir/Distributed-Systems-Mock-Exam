@@ -1,0 +1,6 @@
+### Historique des fenetres de 5 s sur la derniere minute
+GET http://localhost:8084/analytics/history?seconds=60
+
+### Flux temps reel (Server-Sent Events)
+GET http://localhost:8084/analytics/stream
+Accept: text/event-stream
