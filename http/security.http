@@ -1,0 +1,43 @@
+### Token USER (password grant, pour les tests uniquement)
+POST http://localhost:8180/realms/ecom-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=ecom-front&username=user1&password=1234
+
+> {% client.global.set("user_token", response.body.access_token); %}
+
+### Token ADMIN
+POST http://localhost:8180/realms/ecom-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=ecom-front&username=admin&password=1234
+
+> {% client.global.set("admin_token", response.body.access_token); %}
+
+### Sans token -> 401
+GET http://localhost:8888/CUSTOMER-SERVICE/queries/customers
+
+### USER : lecture autorisee
+GET http://localhost:8888/CUSTOMER-SERVICE/queries/customers
+Authorization: Bearer {{user_token}}
+
+### USER : creation d'un client -> 403
+POST http://localhost:8888/CUSTOMER-SERVICE/commands/customers
+Authorization: Bearer {{user_token}}
+Content-Type: application/json
+
+{ "name": "Test", "email": "test@gmail.com" }
+
+### ADMIN : creation d'un client -> 200
+POST http://localhost:8888/CUSTOMER-SERVICE/commands/customers
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{ "name": "Nadia Tazi", "address": "Tanger", "email": "nadia@gmail.com", "phone": "0656789012" }
+
+### USER : passer une commande via la gateway
+POST http://localhost:8888/ORDER-SERVICE/commands/orders
+Authorization: Bearer {{user_token}}
+Content-Type: application/json
+
+{ "customerId": "C-003", "deliveryAddress": "Rabat", "lines": [ { "productId": "P-003", "quantity": 1, "discount": 10 } ] }
