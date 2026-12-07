@@ -1,0 +1,46 @@
+### Creer une commande (prix unitaires lus dans le catalogue)
+POST http://localhost:8083/commands/orders
+Content-Type: application/json
+
+{
+  "customerId": "C-001",
+  "deliveryDate": "2026-12-20",
+  "deliveryAddress": "12 Bd Zerktouni, Casablanca",
+  "lines": [
+    { "productId": "P-001", "quantity": 1, "discount": 5 },
+    { "productId": "P-005", "quantity": 2, "discount": 0 }
+  ]
+}
+
+### Client inexistant -> 400
+POST http://localhost:8083/commands/orders
+Content-Type: application/json
+
+{ "customerId": "UNKNOWN", "deliveryAddress": "x", "lines": [ { "productId": "P-001", "quantity": 1, "discount": 0 } ] }
+
+### Stock insuffisant -> 400
+POST http://localhost:8083/commands/orders
+Content-Type: application/json
+
+{ "customerId": "C-002", "deliveryAddress": "Mohammedia", "lines": [ { "productId": "P-002", "quantity": 999, "discount": 0 } ] }
+
+### Liste des commandes
+GET http://localhost:8083/queries/orders
+
+### Commandes d'un client
+GET http://localhost:8083/queries/orders/customer/C-001
+
+### Activer une commande
+PUT http://localhost:8083/commands/orders/{{orderId}}/status
+Content-Type: application/json
+
+{ "status": "ACTIVATED" }
+
+### Transition interdite (CREATED -> DELIVERED) -> 400
+PUT http://localhost:8083/commands/orders/{{orderId}}/status
+Content-Type: application/json
+
+{ "status": "DELIVERED" }
+
+### Evenements d'une commande
+GET http://localhost:8083/commands/orders/events/{{orderId}}
