@@ -1,0 +1,16 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-activity me-2"></i>Real time analytics</h4>
+  <span class="badge" [class]="connected() ? 'bg-success' : 'bg-secondary'">
+    {{ connected() ? 'Flux SSE connecte' : 'Connexion...' }}
+  </span>
+</div>
+<p class="text-muted">Kafka Streams : nombre et total des commandes sur une fenetre temporelle de 5 secondes.</p>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted">Commandes (fenetre courante)</div><div class="fs-1 fw-bold text-primary">{{ current().count }}</div></div></div>
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted">Total (MAD)</div><div class="fs-1 fw-bold text-success">{{ current().total | number:'1.0-2' }}</div></div></div>
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted">Fenetre</div><div class="fs-5 fw-semibold">
+    @if (current().windowStart) { {{ current().windowStart | date:'HH:mm:ss' }} &rarr; {{ current().windowEnd | date:'HH:mm:ss' }} } @else { - }
+  </div></div></div>
+</div>
+<div class="card p-3"><canvas #chart height="110"></canvas></div>

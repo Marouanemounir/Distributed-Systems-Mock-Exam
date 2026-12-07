@@ -1,0 +1,25 @@
+<h3 class="mb-1">Bienvenue {{ auth.username }}</h3>
+<p class="text-muted">Gestion des commandes &mdash; micro-services CQRS / Event Sourcing (Axon, Kafka, Spring Cloud)</p>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+<div class="row g-3">
+  <div class="col-md-3">
+    <a routerLink="/customers" class="text-decoration-none">
+      <div class="card p-3"><div class="text-muted">Clients</div><div class="fs-2 fw-bold text-primary">{{ stats().customers }}</div></div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a routerLink="/products" class="text-decoration-none">
+      <div class="card p-3"><div class="text-muted">Produits <small>({{ stats().outOfStock }} en rupture)</small></div><div class="fs-2 fw-bold text-primary">{{ stats().products }}</div></div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a routerLink="/orders" class="text-decoration-none">
+      <div class="card p-3"><div class="text-muted">Commandes</div><div class="fs-2 fw-bold text-primary">{{ stats().orders }}</div></div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3"><div class="text-muted">Chiffre d'affaires</div><div class="fs-2 fw-bold text-success">{{ stats().revenue | number:'1.0-0' }} <small class="fs-6">MAD</small></div></div>
+  </div>
+</div>

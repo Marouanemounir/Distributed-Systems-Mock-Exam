@@ -1,0 +1,62 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-receipt me-2"></i>Commandes</h4>
+  <div class="d-flex gap-2">
+    <select class="form-select form-select-sm" (change)="setFilter($any($event.target).value)">
+      <option value="">Tous les statuts</option>
+      @for (s of allStatuses; track s) {
+        <option [value]="s">{{ statusLabels[s] }}</option>
+      }
+    </select>
+    <button class="btn btn-outline-secondary btn-sm" (click)="load()"><i class="bi bi-arrow-clockwise"></i></button>
+    <a class="btn btn-primary btn-sm text-nowrap" routerLink="/orders/new"><i class="bi bi-cart-plus me-1"></i>Nouvelle</a>
+  </div>
+</div>
+
+@if (error()) { <div class="alert alert-danger py-2">{{ error() }}</div> }
+
+<div class="card">
+  <table class="table mb-0">
+    <thead class="table-light">
+      <tr><th></th><th>Commande</th><th>Client</th><th>Date</th><th>Livraison</th><th class="text-end">Total (MAD)</th><th>Statut</th>@if (auth.isAdmin) {<th>Actions</th>}</tr>
+    </thead>
+    <tbody>
+      @if (loading()) {
+        <tr><td colspan="8" class="text-center py-4"><div class="spinner-border text-primary"></div></td></tr>
+      }
+      @for (o of filtered(); track o.id) {
+        <tr>
+          <td><button class="btn btn-sm btn-link" (click)="toggle(o)"><i class="bi" [class]="expanded() === o.id ? 'bi-chevron-down' : 'bi-chevron-right'"></i></button></td>
+          <td><small class="text-muted">{{ o.id.substring(0, 8) }}</small></td>
+          <td>{{ customerNames()[o.customerId] ?? o.customerId }}</td>
+          <td>{{ o.orderDate | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ o.deliveryDate ? (o.deliveryDate | date:'dd/MM/yyyy') : '-' }}<br><small class="text-muted">{{ o.deliveryAddress }}</small></td>
+          <td class="text-end fw-semibold">{{ o.total | number:'1.2-2' }}</td>
+          <td><span class="badge" [class]="statusClasses[o.status]">{{ statusLabels[o.status] }}</span></td>
+          @if (auth.isAdmin) {
+            <td class="text-nowrap">
+              @for (next of nextStatuses[o.status]; track next) {
+                <button class="btn btn-sm me-1" [class]="next === 'CANCELLED' ? 'btn-outline-danger' : 'btn-outline-primary'"
+                        (click)="changeStatus(o, next)">{{ statusLabels[next] }}</button>
+              }
+            </td>
+          }
+        </tr>
+        @if (expanded() === o.id) {
+          <tr class="table-light">
+            <td></td>
+            <td colspan="7">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Produit</th><th class="text-end">Qte</th><th class="text-end">Prix unitaire</th><th class="text-end">Remise</th><th class="text-end">Montant</th></tr></thead>
+                <tbody>
+                  @for (l of o.lines; track l.id) {
+                    <tr><td>{{ l.productName }}</td><td class="text-end">{{ l.quantity }}</td><td class="text-end">{{ l.unitPrice | number:'1.2-2' }}</td><td class="text-end">{{ l.discount }} %</td><td class="text-end">{{ l.amount | number:'1.2-2' }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

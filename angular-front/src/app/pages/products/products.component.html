@@ -1,0 +1,68 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-box-seam me-2"></i>Produits</h4>
+  <div class="d-flex gap-2">
+    <select class="form-select form-select-sm" [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)">
+      <option value="">Toutes les categories</option>
+      @for (c of categories(); track c.id) { <option [value]="c.id">{{ c.name }} ({{ c.productsCount }})</option> }
+    </select>
+    <button class="btn btn-outline-secondary btn-sm" (click)="load()"><i class="bi bi-arrow-clockwise"></i></button>
+  </div>
+</div>
+
+@if (error()) { <div class="alert alert-danger py-2">{{ error() }}</div> }
+@if (info()) { <div class="alert alert-success py-2">{{ info() }}</div> }
+
+<div class="row g-3">
+  <div [class]="auth.isAdmin ? 'col-lg-8' : 'col-12'">
+    <div class="card">
+      <table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Produit</th><th>Categorie</th><th class="text-end">Prix (MAD)</th><th class="text-end">Stock</th><th>Etat</th>@if (auth.isAdmin) {<th></th>}</tr></thead>
+        <tbody>
+          @for (p of filtered(); track p.id) {
+            <tr>
+              <td><div class="fw-semibold">{{ p.name }}</div><small class="text-muted">{{ p.id.length > 8 ? p.id.substring(0, 8) + '...' : p.id }}</small></td>
+              <td>{{ p.categoryName }}</td>
+              <td class="text-end">{{ p.price | number:'1.2-2' }}</td>
+              <td class="text-end">{{ p.quantity }}</td>
+              <td><span class="badge" [class]="stateClasses[p.state]">{{ stateLabels[p.state] }}</span></td>
+              @if (auth.isAdmin) {
+                <td class="text-end text-nowrap">
+                  <button class="btn btn-sm btn-outline-success me-1" title="Reapprovisionner" (click)="restock(p)"><i class="bi bi-plus-circle"></i></button>
+                  <select class="form-select form-select-sm d-inline-block w-auto" [ngModel]="p.state" (ngModelChange)="changeState(p, $event)">
+                    @for (s of states; track s) { <option [value]="s">{{ stateLabels[s] }}</option> }
+                  </select>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (auth.isAdmin) {
+    <div class="col-lg-4">
+      <div class="card p-3 mb-3">
+        <h6>Nouveau produit</h6>
+        <form [formGroup]="productForm" (ngSubmit)="addProduct()">
+          <input class="form-control mb-2" placeholder="Nom" formControlName="name">
+          <div class="input-group mb-2"><span class="input-group-text">Prix</span><input type="number" class="form-control" formControlName="price"></div>
+          <div class="input-group mb-2"><span class="input-group-text">Stock</span><input type="number" class="form-control" formControlName="quantity"></div>
+          <select class="form-select mb-3" formControlName="categoryId">
+            <option value="">Categorie...</option>
+            @for (c of categories(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+          </select>
+          <button class="btn btn-primary w-100" [disabled]="productForm.invalid">Ajouter</button>
+        </form>
+      </div>
+      <div class="card p-3">
+        <h6>Nouvelle categorie</h6>
+        <form [formGroup]="categoryForm" (ngSubmit)="addCategory()">
+          <input class="form-control mb-2" placeholder="Nom" formControlName="name">
+          <input class="form-control mb-3" placeholder="Description" formControlName="description">
+          <button class="btn btn-outline-primary w-100" [disabled]="categoryForm.invalid">Ajouter</button>
+        </form>
+      </div>
+    </div>
+  }
+</div>

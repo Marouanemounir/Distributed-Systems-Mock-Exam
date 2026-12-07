@@ -1,0 +1,53 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-people me-2"></i>Clients</h4>
+  <button class="btn btn-outline-secondary btn-sm" (click)="load()"><i class="bi bi-arrow-clockwise"></i></button>
+</div>
+
+@if (error()) { <div class="alert alert-danger py-2">{{ error() }}</div> }
+@if (info()) { <div class="alert alert-success py-2">{{ info() }}</div> }
+
+<div class="row g-3">
+  <div [class]="auth.isAdmin ? 'col-lg-8' : 'col-12'">
+    <div class="card">
+      <table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>ID</th><th>Nom</th><th>Adresse</th><th>Email</th><th>Telephone</th>@if (auth.isAdmin) {<th></th>}</tr></thead>
+        <tbody>
+          @if (loading()) {
+            <tr><td colspan="6" class="text-center py-4"><div class="spinner-border text-primary"></div></td></tr>
+          }
+          @for (c of customers(); track c.id) {
+            <tr>
+              <td><small class="text-muted">{{ c.id.length > 8 ? c.id.substring(0, 8) + '...' : c.id }}</small></td>
+              <td class="fw-semibold">{{ c.name }}</td>
+              <td>{{ c.address }}</td>
+              <td>{{ c.email }}</td>
+              <td>{{ c.phone }}</td>
+              @if (auth.isAdmin) {
+                <td class="text-end text-nowrap">
+                  <button class="btn btn-sm btn-outline-primary me-1" (click)="edit(c)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="remove(c)"><i class="bi bi-trash"></i></button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (auth.isAdmin) {
+    <div class="col-lg-4">
+      <div class="card p-3">
+        <h6>{{ editingId() ? 'Modifier le client' : 'Nouveau client' }}</h6>
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <input class="form-control mb-2" placeholder="Nom" formControlName="name">
+          <input class="form-control mb-2" placeholder="Adresse" formControlName="address">
+          <input class="form-control mb-2" placeholder="Email" formControlName="email">
+          <input class="form-control mb-3" placeholder="Telephone" formControlName="phone">
+          <button class="btn btn-primary w-100" [disabled]="form.invalid"><i class="bi bi-check2 me-1"></i>Enregistrer</button>
+          @if (editingId()) { <button type="button" class="btn btn-link w-100" (click)="cancelEdit()">Annuler</button> }
+        </form>
+      </div>
+    </div>
+  }
+</div>
