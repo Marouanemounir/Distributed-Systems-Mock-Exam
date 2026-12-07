@@ -1,0 +1,36 @@
+### Liste des clients (partie Query)
+GET http://localhost:8081/queries/customers
+
+### Un client
+GET http://localhost:8081/queries/customers/C-001
+
+### Creer un client (partie Command)
+POST http://localhost:8081/commands/customers
+Content-Type: application/json
+
+{
+  "name": "Sara Idrissi",
+  "address": "Fes",
+  "email": "sara@gmail.com",
+  "phone": "0645678901"
+}
+
+### Email invalide -> 400
+POST http://localhost:8081/commands/customers
+Content-Type: application/json
+
+{ "name": "Bad", "email": "bad@x" }
+
+### Modifier un client
+PUT http://localhost:8081/commands/customers/C-003
+Content-Type: application/json
+
+{
+  "name": "Yassine Alaoui",
+  "address": "Agdal, Rabat",
+  "email": "yassine@gmail.com",
+  "phone": "0634567890"
+}
+
+### Flux d'evenements d'un client (Event Store)
+GET http://localhost:8081/commands/customers/events/C-003
