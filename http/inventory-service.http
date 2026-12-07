@@ -1,0 +1,35 @@
+### Categories
+GET http://localhost:8082/queries/categories
+
+### Produits
+GET http://localhost:8082/queries/products
+
+### Produits d'une categorie
+GET http://localhost:8082/queries/categories/CAT-1/products
+
+### Creer une categorie
+POST http://localhost:8082/commands/categories
+Content-Type: application/json
+
+{ "name": "Tablettes", "description": "Tablettes tactiles" }
+
+### Creer un produit
+POST http://localhost:8082/commands/products
+Content-Type: application/json
+
+{ "name": "iPad Air", "price": 7500, "quantity": 12, "categoryId": "CAT-2" }
+
+### Reapprovisionner un produit en rupture (P-006 -> AVAILABLE)
+POST http://localhost:8082/commands/products/P-006/stock
+Content-Type: application/json
+
+{ "quantity": 20 }
+
+### Changer l'etat d'un produit
+PUT http://localhost:8082/commands/products/P-004/state
+Content-Type: application/json
+
+{ "state": "IN_PRODUCTION" }
+
+### Evenements d'un produit
+GET http://localhost:8082/commands/products/events/P-006
