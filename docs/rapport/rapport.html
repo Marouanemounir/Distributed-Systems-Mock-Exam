@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<title>Rapport — Examen blanc Systèmes Distribués — Marouane Mounir</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; color: #1f2933; line-height: 1.45; counter-reset: h2; margin: 0; }
+section { page-break-before: always; }
+section.cover { page-break-before: avoid; }
+h2 { counter-increment: h2; counter-reset: h3; color: #0b3d91; font-size: 18pt; border-bottom: 3px solid #0b3d91; padding-bottom: 4px; margin: 0 0 12px; }
+h2::before { content: counter(h2) ". "; }
+h2.nonum { counter-increment: none; }
+h2.nonum::before { content: ""; }
+h3 { counter-increment: h3; color: #1565c0; font-size: 12.5pt; margin: 16px 0 6px; page-break-after: avoid; }
+h3::before { content: counter(h2) "." counter(h3) " "; }
+p { margin: 6px 0; text-align: justify; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: #eef2f7; padding: 0 3px; border-radius: 3px; }
+pre.code { background: #f6f8fa; border: 1px solid #d8dee4; border-left: 4px solid #1565c0; border-radius: 4px; padding: 8px 10px; font-size: 8.3pt; line-height: 1.35; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; margin: 8px 0; }
+pre.code code { background: none; padding: 0; font-size: inherit; }
+.term { border-radius: 6px; overflow: hidden; margin: 8px 0; page-break-inside: avoid; border: 1px solid #1e2430; }
+.term-bar { background: #2d3440; color: #c9d1d9; font-size: 8.5pt; padding: 3px 10px; font-family: Consolas, monospace; }
+.term pre { margin: 0; background: #0d1117; color: #d1f7c4; padding: 8px 10px; font-family: Consolas, monospace; font-size: 7.8pt; line-height: 1.35; white-space: pre-wrap; word-break: break-all; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th { background: #0b3d91; color: #fff; text-align: left; padding: 5px 7px; }
+td { border-bottom: 1px solid #d8dee4; padding: 4px 7px; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f8fc; }
+table.small { font-size: 8.8pt; }
+table.git { page-break-inside: auto; font-size: 8.3pt; }
+figure { margin: 10px 0 14px; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; max-height: 225mm; border: 1px solid #d8dee4; border-radius: 4px; }
+figcaption { font-size: 8.8pt; color: #52606d; font-style: italic; margin-top: 4px; }
+.cols { display: flex; gap: 14px; }
+.cols > div { flex: 1; min-width: 0; }
+ul { margin: 6px 0 6px 18px; padding: 0; }
+li { margin: 2px 0; }
+/* page de garde */
+.cover { height: 263mm; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 6mm; }
+.cover .logo { width: 95mm; }
+.cover-module { margin-top: 10mm; font-size: 12pt; color: #52606d; letter-spacing: .4px; }
+.cover-box { margin-top: 14mm; width: 100%; padding: 14mm 10mm; background: linear-gradient(135deg, #0b3d91, #1565c0); color: #fff; border-radius: 6px; }
+.cover-kicker { text-transform: uppercase; letter-spacing: 3px; font-size: 11pt; opacity: .85; }
+.cover h1 { font-size: 26pt; margin: 6mm 0 4mm; }
+.cover-sub { font-size: 12.5pt; line-height: 1.5; opacity: .95; }
+.cover-meta { margin-top: 18mm; width: 82%; font-size: 11pt; }
+.cover-meta td { border: none; padding: 5px 8px; text-align: left; background: none !important; }
+.cover-meta td:first-child { color: #52606d; width: 34%; }
+.cover-year { margin-top: auto; font-size: 11.5pt; color: #0b3d91; font-weight: 600; padding-bottom: 4mm; }
+.toc ol { font-size: 12.5pt; line-height: 2.1; margin-left: 10mm; }
+</style></head><body>
+<section class="cover">
+  <img class="logo" src="data:image/png;base64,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">
+  <div class="cover-module">Module : Systèmes Distribués et DevOps</div>
+  <div class="cover-box">
+    <div class="cover-kicker">Rapport — Examen blanc</div>
+    <h1>Gestion des commandes de produits</h1>
+    <div class="cover-sub">Micro-services pilotés par les événements<br>CQRS &amp; Event Sourcing avec Axon, Kafka Streams, Spring Cloud, Keycloak, Angular et Docker</div>
+  </div>
+  <table class="cover-meta">
+    <tr><td>Réalisé par</td><td><b>Marouane Mounir</b></td></tr>
+    <tr><td>Filière</td><td>II-BDCC — Ingénierie Informatique : Big Data et Cloud Computing</td></tr>
+    <tr><td>Encadré par</td><td><b>Pr. Mohamed YOUSSFI</b></td></tr>
+    <tr><td>Établissement</td><td>ENSET Mohammedia — Université Hassan II de Casablanca</td></tr>
+    <tr><td>Dépôt GitHub</td><td>github.com/Marouanemounir/Distributed-Systems-Mock-Exam</td></tr>
+  </table>
+  <div class="cover-year">Année universitaire 2026 – 2027</div>
+</section>
+
+<section class="toc">
+  <h2 class="nonum">Sommaire</h2>
+  <ol>
+    <li>Introduction et besoin</li>
+    <li>Architecture technique du projet</li>
+    <li>Diagramme de classes global</li>
+    <li>Déploiement d'Axon Server et de Kafka</li>
+    <li>Micro-service Customer-Service</li>
+    <li>Micro-service Inventory-Service</li>
+    <li>Micro-service Order-Service</li>
+    <li>Services techniques : Discovery, Config, Gateway</li>
+    <li>Real time data analytics avec Kafka Streams</li>
+    <li>Application frontend Angular</li>
+    <li>Sécurité OAuth2 / OIDC avec Keycloak</li>
+    <li>Déploiement avec Docker Compose</li>
+    <li>Tests, démarche de travail et conclusion</li>
+  </ol>
+</section>
+
+<section>
+<h2>Introduction et besoin</h2>
+<p>L'objectif de cet examen est de concevoir et réaliser un système distribué de <b>gestion de commandes de produits
+appartenant à des clients</b>, basé sur une architecture micro-services pilotée par les événements et respectant les
+deux patterns <b>Event Sourcing</b> et <b>CQRS</b>. Le système repose sur Spring Cloud, MySQL, Axon Framework, Axon Server et
+Kafka ; chaque micro-service est découpé en une partie <i>Command</i> et une partie <i>Query</i> indépendantes.</p>
+
+<h3>Modèle métier</h3>
+<ul>
+  <li><b>Client</b> : id, nom, adresse, email, téléphone.</li>
+  <li><b>Catégorie</b> : id, nom, description. <b>Produit</b> : id, nom, prix, quantité en stock, état
+      (<code>AVAILABLE</code> Disponible, <code>OUT_OF_STOCK</code> Rupture, <code>IN_PRODUCTION</code> Production, <code>DISCONTINUED</code> Abandon).</li>
+  <li><b>Commande</b> : id, date de commande, date et adresse de livraison, statut (<code>CREATED</code>, <code>ACTIVATED</code>,
+      <code>CANCELLED</code>, <code>IN_PREPARATION</code>, <code>SHIPPED</code>, <code>DELIVERED</code>) ; elle concerne un client et contient
+      des <b>lignes</b> (produit, quantité, prix unitaire, remise).</li>
+</ul>
+
+<h3>Règles métier retenues</h3>
+<table>
+<tr><th>Règle</th><th>Où elle est vérifiée</th></tr>
+<tr><td>Une commande n'est créée que pour un client existant</td><td>order-service, requête Axon vers customer-service</td></tr>
+<tr><td>Un produit commandé doit être disponible avec un stock suffisant</td><td>order-service, requête Axon vers inventory-service</td></tr>
+<tr><td>Le prix unitaire est lu dans le catalogue (le client ne l'impose pas)</td><td>order-service</td></tr>
+<tr><td>La remise est comprise entre 0 et 100 %</td><td><code>OrderAggregate</code></td></tr>
+<tr><td>Cycle de vie CREATED → ACTIVATED → IN_PREPARATION → SHIPPED → DELIVERED ; annulation impossible après expédition</td><td><code>OrderAggregate</code></td></tr>
+<tr><td>Le stock est décrémenté à la création d'une commande ; à 0 le produit passe en rupture ; un réapprovisionnement le rend disponible</td><td><code>ProductAggregate</code></td></tr>
+<tr><td>Email valide, nom obligatoire, prix &gt; 0, quantité ≥ 0</td><td>DTO (Bean Validation) + agrégats</td></tr>
+</table>
+
+<h3>Technologies et versions</h3>
+<table>
+<tr><th>Domaine</th><th>Choix</th></tr>
+<tr><td>Backend</td><td>Java 21, Spring Boot 3.5.16, Spring Cloud 2025.0.3</td></tr>
+<tr><td>CQRS / Event Sourcing</td><td>Axon Framework 4.10.3, Axon Server 2026.1</td></tr>
+<tr><td>Streaming</td><td>Apache Kafka 3.9 (mode KRaft), Spring Cloud Stream, Kafka Streams</td></tr>
+<tr><td>Persistance</td><td>MySQL 8.4 — une base de lecture par micro-service</td></tr>
+<tr><td>Sécurité</td><td>Keycloak 26.4, OAuth2 / OIDC (Authorization Code + PKCE), Spring Security Resource Server</td></tr>
+<tr><td>Frontend</td><td>Angular 21 (standalone, signals, zoneless), Bootstrap 5, Chart.js, keycloak-angular</td></tr>
+<tr><td>Déploiement</td><td>Docker, Docker Compose (12 conteneurs)</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Architecture technique du projet</h2>
+<p>L'architecture est organisée en quatre couches : les clients (Angular) et le serveur d'autorisation Keycloak, les
+services techniques Spring Cloud, les micro-services fonctionnels et l'infrastructure (Axon Server, MySQL, Kafka).</p>
+<figure><img src="../diagrams/architecture.png" style="max-width:100%"><figcaption>Figure 1 — Architecture technique du système</figcaption></figure>
+
+<h3>Découpage Command / Query</h3>
+<p>Dans chaque micro-service fonctionnel, la <b>partie Command</b> reçoit les intentions (REST → <code>CommandGateway</code>),
+les valide dans un <b>agrégat Axon</b> (fonction de décision <code>@CommandHandler</code>) qui produit des événements stockés
+dans l'<b>Event Store d'Axon Server</b> ; l'état de l'agrégat est reconstruit à partir de ces événements
+(<code>@EventSourcingHandler</code>). La <b>partie Query</b> écoute ces événements (<code>@EventHandler</code>), maintient une
+projection dans MySQL et répond aux requêtes (<code>@QueryHandler</code> via <code>QueryGateway</code>). Les deux parties ne
+partagent aucune classe : elles ne communiquent que par les événements du module <code>core-api</code>.</p>
+
+<div class="cols">
+<div>
+<h3>Services et ports</h3>
+<table class="small">
+<tr><th>Service</th><th>Port</th><th>Nom Eureka</th></tr>
+<tr><td>discovery-service</td><td>8761</td><td>—</td></tr>
+<tr><td>config-service</td><td>9999</td><td>CONFIG-SERVICE</td></tr>
+<tr><td>gateway-service</td><td>8888</td><td>GATEWAY-SERVICE</td></tr>
+<tr><td>customer-service</td><td>8081</td><td>CUSTOMER-SERVICE</td></tr>
+<tr><td>inventory-service</td><td>8082</td><td>INVENTORY-SERVICE</td></tr>
+<tr><td>order-service</td><td>8083</td><td>ORDER-SERVICE</td></tr>
+<tr><td>analytics-service</td><td>8084</td><td>ANALYTICS-SERVICE</td></tr>
+<tr><td>angular-front</td><td>4200</td><td>—</td></tr>
+<tr><td>Keycloak</td><td>8180</td><td>—</td></tr>
+<tr><td>Axon Server</td><td>8024 / 8124</td><td>—</td></tr>
+<tr><td>Kafka / MySQL</td><td>9092 / 3306</td><td>—</td></tr>
+</table>
+</div>
+<div>
+<h3>Modes de communication</h3>
+<table class="small">
+<tr><th>Interaction</th><th>Mode</th></tr>
+<tr><td>Front → services</td><td>REST via la Gateway + JWT</td></tr>
+<tr><td>Contrôleur → agrégat</td><td>Command bus Axon</td></tr>
+<tr><td>Agrégat → projections</td><td>Event bus Axon (événements persistés)</td></tr>
+<tr><td>order → customer / inventory (validation)</td><td>Query bus Axon</td></tr>
+<tr><td>order → inventory (stock)</td><td>OrderCreatedEvent → DecreaseProductStockCommand (chorégraphie)</td></tr>
+<tr><td>order → analytics</td><td>Topic Kafka <code>orders-topic</code></td></tr>
+<tr><td>analytics → front</td><td>Server-Sent Events</td></tr>
+</table>
+</div>
+</div>
+
+<h3>Organisation du dépôt</h3>
+<pre class="code"><code>exam_blanc/
+├── pom.xml                  # POM parent (Boot 3.5.16, Spring Cloud 2025.0.3, Axon 4.10.3)
+├── core-api/                # commandes, evenements, requetes, DTOs partages (records Java)
+├── discovery-service/       # Eureka Server
+├── config-service/          # Spring Cloud Config Server (profil native)
+├── config-repo/             # fichiers de configuration centralises
+├── gateway-service/         # Spring Cloud Gateway
+├── customer-service/        # command/ + query/ (+ config, security)
+├── inventory-service/       # command/ + query/
+├── order-service/           # command/ + query/ + kafka/
+├── analytics-service/       # Kafka Streams + SSE
+├── angular-front/           # application Angular 21
+├── keycloak/                # export du realm ecom-realm (import automatique)
+├── http/                    # fichiers .http de test des endpoints
+├── scripts/                 # start-local.sh, simulate-orders.sh
+├── docs/                    # architecture, diagrammes, captures, rapport
+└── docker-compose.yml       # deploiement complet</code></pre>
+</section>
+
+<section>
+<h2>Diagramme de classes global</h2>
+<p>Le modèle de lecture (projections) reprend les entités demandées. Les relations entre micro-services (client ↔ commande,
+ligne ↔ produit) sont représentées par un identifiant et non par une clé étrangère : chaque service possède sa propre base.</p>
+<figure><img src="../diagrams/class-diagram.png" style="max-width:88%"><figcaption>Figure 2 — Diagramme de classes du domaine (modèle de lecture)</figcaption></figure>
+<p>Côté écriture, chaque service suit la même structure CQRS. L'exemple d'order-service montre le chemin d'une commande
+jusqu'aux projections :</p>
+<figure><img src="../diagrams/cqrs-classes.png" style="max-width:100%"><figcaption>Figure 3 — Classes CQRS d&#x27;order-service : Command side, agrégat, projections et Query side</figcaption></figure>
+<p>Le cycle de vie d'une commande est implémenté comme une machine à états dans <code>OrderAggregate</code> :</p>
+<figure><img src="../diagrams/order-lifecycle.png" style="max-width:70%"><figcaption>Figure 4 — Transitions de statut autorisées d&#x27;une commande</figcaption></figure>
+<h3>Messages du module core-api</h3>
+<table class="small">
+<tr><th>Service</th><th>Commandes</th><th>Événements</th><th>Requêtes</th></tr>
+<tr><td>Customer</td><td>CreateCustomer, UpdateCustomer, DeleteCustomer</td><td>CustomerCreated, CustomerUpdated, CustomerDeleted</td><td>GetAllCustomers, GetCustomerById</td></tr>
+<tr><td>Inventory</td><td>CreateCategory, UpdateCategory, CreateProduct, UpdateProduct, AddProductStock, DecreaseProductStock, ChangeProductState</td><td>CategoryCreated, CategoryUpdated, ProductCreated, ProductUpdated, ProductStockIncreased, ProductStockDecreased, ProductStateChanged</td><td>GetAllCategories, GetAllProducts, GetProductById, GetProductsByCategory</td></tr>
+<tr><td>Order</td><td>CreateOrder, ChangeOrderStatus</td><td>OrderCreated, OrderStatusChanged</td><td>GetAllOrders, GetOrderById, GetOrdersByCustomer</td></tr>
+</table>
+<p>Les messages sont des <code>record</code> Java immuables ; l'identifiant cible de chaque commande porte
+<code>@TargetAggregateIdentifier</code>, ce qui permet à Axon Server de router la commande vers l'instance qui détient l'agrégat.</p>
+</section>
+
+<section>
+<h2>Déploiement d'Axon Server et de Kafka</h2>
+<p>Les briques d'infrastructure sont déclarées dans <code>docker-compose.yml</code>. Axon Server joue le rôle d'Event Store
+et de bus de messages (commandes, requêtes, événements) entre les micro-services ; Kafka est utilisé en mode KRaft (sans
+ZooKeeper) avec deux listeners : <code>localhost:9092</code> pour l'hôte et <code>kafka:29092</code> pour le réseau Docker.</p>
+<pre class="code"><code>axon-server:
+  image: axoniq/axonserver:2026.1.8-jdk-21
+  container_name: ecom-axon-server
+  hostname: axon-server
+  environment:
+    AXONIQ_AXONSERVER_STANDALONE: &quot;true&quot;
+    AXONIQ_AXONSERVER_DEVMODE_ENABLED: &quot;true&quot;
+  ports:
+    - &quot;8024:8024&quot;
+    - &quot;8124:8124&quot;
+  volumes:
+    - axon_data:/axonserver/data
+    - axon_events:/axonserver/events
+  healthcheck:
+    test: [&quot;CMD-SHELL&quot;, &quot;curl -sf http://localhost:8024/actuator/health || exit 1&quot;]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+
+kafka:
+  image: apache/kafka:3.9.1
+  container_name: ecom-kafka
+  hostname: kafka
+  ports:
+    - &quot;9092:9092&quot;
+  environment:
+    KAFKA_NODE_ID: 1
+    KAFKA_PROCESS_ROLES: broker,controller
+    KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,INTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+    KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,INTERNAL://kafka:29092
+    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+    KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+    KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+    KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    KAFKA_NUM_PARTITIONS: 1
+  healthcheck:
+    test: [&quot;CMD-SHELL&quot;, &quot;/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list&quot;]
+    interval: 10s
+    timeout: 10s
+    retries: 12
+    start_period: 15s</code></pre>
+<div class="term"><div class="term-bar">kafka-topics.sh --list</div><pre>__consumer_offsets
+orders-analytics-orders-stats-store-changelog
+orders-analytics-orders-stats-store-repartition
+orders-analytics-topic
+orders-topic</pre></div>
+<figure><img src="../screenshots/02-axon-dashboard.png" style="max-width:100%"><figcaption>Figure 5 — Axon Server : les trois micro-services CQRS connectés au contexte default</figcaption></figure>
+<figure><img src="../screenshots/04-axon-commands.png" style="max-width:100%"><figcaption>Figure 6 — Axon Server : commandes routées entre services (CreateOrderCommand, DecreaseProductStockCommand…)</figcaption></figure>
+</section>
+
+<section>
+<h2>Micro-service Customer-Service</h2>
+<h3>Partie Command</h3>
+<p>Le contrôleur <code>/commands/customers</code> transforme la requête en commande Axon ; l'agrégat vérifie les invariants
+puis applique un événement. Les données de démonstration (C-001 à C-003) sont créées au démarrage avec des identifiants
+fixes : au redémarrage, la création est refusée par l'Event Store, ce qui rend l'initialisation idempotente.</p>
+<pre class="code"><code>@CommandHandler
+public CustomerAggregate(CreateCustomerCommand command) {
+    log.info(&quot;CreateCustomerCommand received for {}&quot;, command.id());
+    validate(command.name(), command.email());
+    AggregateLifecycle.apply(new CustomerCreatedEvent(
+            command.id(), command.name(), command.address(), command.email(), command.phone()));
+}
+
+@CommandHandler
+public void handle(UpdateCustomerCommand command) {
+    if (deleted) throw new CustomerDeletedException(customerId);
+    validate(command.name(), command.email());
+    AggregateLifecycle.apply(new CustomerUpdatedEvent(
+            command.id(), command.name(), command.address(), command.email(), command.phone()));
+}
+
+@CommandHandler
+public void handle(DeleteCustomerCommand command) {
+    if (deleted) throw new CustomerDeletedException(customerId);
+    AggregateLifecycle.apply(new CustomerDeletedEvent(command.id()));
+}</code></pre>
+<h3>Partie Query</h3>
+<p>La projection est un processeur d'événements indépendant (<code>@ProcessingGroup</code>) : on peut la rejouer
+(<code>@ResetHandler</code>) pour reconstruire entièrement la base de lecture à partir de l'Event Store.</p>
+<pre class="code"><code>@Component
+@ProcessingGroup(&quot;customers-projection&quot;)
+@AllArgsConstructor
+@Slf4j
+public class CustomerEventHandler {
+
+    private final CustomerRepository customerRepository;
+
+    @EventHandler
+    public void on(CustomerCreatedEvent event) {
+        ...
+    }</code></pre>
+<h3>Point technique : sérialisation des réponses</h3>
+<p>Avec le sérialiseur Jackson d'Axon, une réponse <code>List&lt;CustomerDTO&gt;</code> arrivait sous forme de
+<code>List&lt;LinkedHashMap&gt;</code> chez le demandeur (erreur <i>« not convertible to a List of the expected response type »</i>).
+La solution retenue est un sérialiseur de messages avec typage par défaut, déclaré dans chaque service :</p>
+<pre class="code"><code>@Bean
+@Qualifier(&quot;messageSerializer&quot;)
+public Serializer messageSerializer(ObjectMapper objectMapper) {
+    return JacksonSerializer.builder()
+            .objectMapper(objectMapper.copy())
+            .defaultTyping()
+            .build();
+}</code></pre>
+<figure><img src="../screenshots/12-front-customers.png" style="max-width:100%"><figcaption>Figure 7 — Liste des clients (projection MySQL) — vue administrateur avec formulaire de création</figcaption></figure>
+</section>
+
+<section>
+<h2>Micro-service Inventory-Service</h2>
+<p>Deux agrégats : <code>CategoryAggregate</code> et <code>ProductAggregate</code>. L'état du produit évolue automatiquement
+avec le stock : à la création il est <code>AVAILABLE</code> ou <code>OUT_OF_STOCK</code> selon la quantité ; une sortie de stock
+qui atteint 0 émet <code>ProductStateChangedEvent(OUT_OF_STOCK)</code> ; un réapprovisionnement le remet <code>AVAILABLE</code>.</p>
+<pre class="code"><code>public void handle(DecreaseProductStockCommand command) {
+    if (state == ProductState.DISCONTINUED)
+        throw new ProductDiscontinuedException(productId);
+    if (command.quantity() &lt;= 0)
+        throw new InvalidProductException(&quot;Quantity to remove must be positive&quot;);
+    if (command.quantity() &gt; quantity)
+        throw new InsufficientStockException(productId, command.quantity(), quantity);
+    AggregateLifecycle.apply(new ProductStockDecreasedEvent(command.id(), command.quantity(), command.orderId()));
+    if (quantity == 0)   // l&#x27;etat a deja ete mis a jour par l&#x27;EventSourcingHandler
+        AggregateLifecycle.apply(new ProductStateChangedEvent(command.id(), ProductState.OUT_OF_STOCK));
+}</code></pre>
+<h3>Chorégraphie avec order-service</h3>
+<p>inventory-service réagit lui-même aux commandes créées : aucun appel synchrone n'est fait entre order-service et
+inventory-service pour réserver le stock.</p>
+<pre class="code"><code>@Component
+@ProcessingGroup(&quot;order-stock&quot;)
+@AllArgsConstructor
+@Slf4j
+public class OrderStockHandler {
+
+    private final CommandGateway commandGateway;
+
+    @EventHandler
+    public void on(OrderCreatedEvent event) {
+        event.lines().forEach(line -&gt;
+                commandGateway.send(new DecreaseProductStockCommand(line.productId(), line.quantity(), event.id()))
+                        .whenComplete((r, ex) -&gt; {
+                            if (ex != null)
+                                log.warn(&quot;Stock not decreased for product {} (order {}): {}&quot;,
+                                        line.productId(), event.id(), ex.getMessage());
+                        }));
+    }
+}</code></pre>
+<div class="term"><div class="term-bar">docker logs ecom-inventory-service</div><pre>2026-12-07T22:50:46.713Z  INFO 1 --- [inventory-service] [y-projection]-0] m.e.i.q.handlers.InventoryEventHandler   : Stock of P-004 decreased by 1 (order f48b6a56-be39-4b2f-bd93-b1590a76ebcb)</pre></div>
+<figure><img src="../screenshots/13-front-products.png" style="max-width:100%"><figcaption>Figure 8 — Catalogue : états Disponible, Rupture (stock 0) et Production ; actions de réapprovisionnement et de changement d&#x27;état</figcaption></figure>
+</section>
+
+<section>
+<h2>Micro-service Order-Service</h2>
+<p>Avant d'envoyer <code>CreateOrderCommand</code>, <code>OrderCommandService</code> interroge les autres services par le
+<b>bus de requêtes d'Axon Server</b> : existence du client, disponibilité et stock de chaque produit, et prix unitaire du
+catalogue.</p>
+<pre class="code"><code>public CompletableFuture&lt;String&gt; createOrder(OrderRequestDTO request) {
+    CustomerDTO customer = queryGateway
+            .query(new GetCustomerByIdQuery(request.customerId()), ResponseTypes.instanceOf(CustomerDTO.class))
+            .join();
+    if (customer == null)
+        throw new InvalidOrderException(String.format(&quot;Customer %s not found&quot;, request.customerId()));
+
+    List&lt;OrderLineDTO&gt; lines = new ArrayList&lt;&gt;();
+    for (OrderLineRequestDTO line : request.lines()) {
+        ProductDTO product = queryGateway
+                .query(new GetProductByIdQuery(line.productId()), ResponseTypes.instanceOf(ProductDTO.class))
+                .join();
+        if (product == null)
+            throw new InvalidOrderException(String.format(&quot;Product %s not found&quot;, line.productId()));
+        if (product.state() != ProductState.AVAILABLE)
+            throw new InvalidOrderException(String.format(&quot;Product %s is not available (%s)&quot;, product.name(), product.state()));
+        if (product.quantity() &lt; line.quantity())
+            throw new InvalidOrderException(String.format(&quot;Insufficient stock for %s: requested %d, available %d&quot;,
+                    product.name(), line.quantity(), product.quantity()));
+        lines.add(new OrderLineDTO(product.id(), product.name(), line.quantity(), product.price(), line.discount()));
+    }
+
+    String address = request.deliveryAddress() != null ? request.deliveryAddress() : customer.address();
+    return commandGateway.send(new CreateOrderCommand(UUID.randomUUID().toString(), customer.id(),
+            request.deliveryDate(), address, lines));
+}</code></pre>
+<p>L'agrégat applique la machine à états des statuts :</p>
+<pre class="code"><code>private static final Map&lt;OrderStatus, Set&lt;OrderStatus&gt;&gt; TRANSITIONS = Map.of(
+        CREATED, EnumSet.of(ACTIVATED, CANCELLED),
+        ACTIVATED, EnumSet.of(IN_PREPARATION, CANCELLED),
+        IN_PREPARATION, EnumSet.of(SHIPPED, CANCELLED),
+        SHIPPED, EnumSet.of(DELIVERED),
+        DELIVERED, EnumSet.noneOf(OrderStatus.class),
+        CANCELLED, EnumSet.noneOf(OrderStatus.class));
+    ...
+public void handle(ChangeOrderStatusCommand command) {
+    if (command.status() == null) throw new InvalidOrderException(&quot;Status is required&quot;);
+    if (!TRANSITIONS.get(status).contains(command.status()))
+        throw new IllegalOrderStatusTransitionException(orderId, status, command.status());
+    AggregateLifecycle.apply(new OrderStatusChangedEvent(orderId, status, command.status()));
+}</code></pre>
+<figure><img src="../diagrams/order-sequence.png" style="max-width:100%"><figcaption>Figure 9 — Diagramme de séquence de la création d&#x27;une commande</figcaption></figure>
+<h3>Cas d'erreur métier</h3>
+<div class="term"><div class="term-bar">Réponses des services (400 Bad Request)</div><pre>$ POST /commands/orders  {&quot;customerId&quot;:&quot;UNKNOWN&quot;, ...}
+{&quot;message&quot;:&quot;Customer UNKNOWN not found&quot;}
+$ POST /commands/orders  {&quot;customerId&quot;:&quot;C-002&quot;,&quot;lines&quot;:[{&quot;productId&quot;:&quot;P-002&quot;,&quot;quantity&quot;:999}]}
+{&quot;message&quot;:&quot;Insufficient stock for MacBook Air M3: requested 999, available 15&quot;}
+$ PUT /commands/orders/34c4a99d.../status  {&quot;status&quot;:&quot;DELIVERED&quot;}
+{&quot;message&quot;:&quot;Order 34c4a99d-99f8-4775-a7dc-21526de2edaa cannot move from CREATED to DELIVERED&quot;}
+$ POST /commands/customers  {&quot;name&quot;:&quot;Bad&quot;,&quot;email&quot;:&quot;bad@x&quot;}
+{&quot;message&quot;:&quot;email must be a well-formed email address&quot;}</pre></div>
+<h3>Event Store : historique d'une commande</h3>
+<p>L'endpoint de diagnostic <code>/commands/orders/events/{id}</code> relit le flux d'événements de l'agrégat : l'état
+courant (DELIVERED) n'est pas stocké, il est la somme de ces événements.</p>
+<div class="term"><div class="term-bar">GET /ORDER-SERVICE/commands/orders/events/b4b5cbef-...</div><pre>{&quot;seq&quot;: 0, &quot;type&quot;: &quot;OrderCreatedEvent&quot;, &quot;timestamp&quot;: &quot;2026-12-07T22:41:34.466Z&quot;, &quot;payload&quot;: {&quot;id&quot;: &quot;b4b5cbef-cb63-4f87-a362-2c26b42224bf&quot;, &quot;customerId&quot;: &quot;C-002&quot;, &quot;orderDate&quot;: &quot;2026-12-07T22:41:34.465637700Z&quot;, &quot;deliveryDate&quot;: &quot;2026-12-20&quot;, ... }}
+{&quot;seq&quot;: 1, &quot;type&quot;: &quot;OrderStatusChangedEvent&quot;, &quot;timestamp&quot;: &quot;2026-12-07T22:41:54.627Z&quot;, &quot;payload&quot;: {&quot;id&quot;: &quot;b4b5cbef-cb63-4f87-a362-2c26b42224bf&quot;, &quot;oldStatus&quot;: &quot;CREATED&quot;, &quot;newStatus&quot;: &quot;ACTIVATED&quot;}}
+{&quot;seq&quot;: 2, &quot;type&quot;: &quot;OrderStatusChangedEvent&quot;, &quot;timestamp&quot;: &quot;2026-12-07T22:41:56.131Z&quot;, &quot;payload&quot;: {&quot;id&quot;: &quot;b4b5cbef-cb63-4f87-a362-2c26b42224bf&quot;, &quot;oldStatus&quot;: &quot;ACTIVATED&quot;, &quot;newStatus&quot;: &quot;IN_PREPARATION&quot;}}
+{&quot;seq&quot;: 3, &quot;type&quot;: &quot;OrderStatusChangedEvent&quot;, &quot;timestamp&quot;: &quot;2026-12-07T22:41:57.684Z&quot;, &quot;payload&quot;: {&quot;id&quot;: &quot;b4b5cbef-cb63-4f87-a362-2c26b42224bf&quot;, &quot;oldStatus&quot;: &quot;IN_PREPARATION&quot;, &quot;newStatus&quot;: &quot;SHIPPED&quot;}}
+{&quot;seq&quot;: 4, &quot;type&quot;: &quot;OrderStatusChangedEvent&quot;, &quot;timestamp&quot;: &quot;2026-12-07T22:41:59.221Z&quot;, &quot;payload&quot;: {&quot;id&quot;: &quot;b4b5cbef-cb63-4f87-a362-2c26b42224bf&quot;, &quot;oldStatus&quot;: &quot;SHIPPED&quot;, &quot;newStatus&quot;: &quot;DELIVERED&quot;}}</pre></div>
+<figure><img src="../screenshots/03-axon-event-store.png" style="max-width:100%"><figcaption>Figure 10 — Recherche dans l&#x27;Event Store d&#x27;Axon Server : événements de l&#x27;agrégat produit P-002</figcaption></figure>
+<figure><img src="../screenshots/07-swagger-order-service.png" style="max-width:85%"><figcaption>Figure 11 — Documentation OpenAPI d&#x27;order-service : contrôleurs Command et Query séparés</figcaption></figure>
+</section>
+
+<section>
+<h2>Services techniques : Discovery, Config, Gateway</h2>
+<h3>Discovery Service (Eureka)</h3>
+<p>Tous les services s'enregistrent dans Eureka (<code>register-with-eureka=false</code> et <code>fetch-registry=false</code> côté serveur).</p>
+<figure><img src="../screenshots/05-eureka-dashboard.png" style="max-width:85%"><figcaption>Figure 12 — Dashboard Eureka : les six services enregistrés</figcaption></figure>
+<h3>Config Service</h3>
+<p>La configuration est centralisée dans <code>config-repo/</code> (profil <code>native</code>, monté en volume dans Docker).
+Chaque valeur dépendant de l'environnement est une variable avec valeur par défaut locale
+(<code>${MYSQL_HOST:localhost}</code>, <code>${AXON_SERVER:localhost:8124}</code>…), ce qui permet d'exécuter le même jar en
+local et en conteneur.</p>
+<pre class="code"><code># Configuration commune a tous les micro-services
+eureka.client.service-url.defaultZone=${DISCOVERY_SERVICE_URL:http://localhost:8761/eureka}
+eureka.instance.prefer-ip-address=true
+
+management.endpoints.web.exposure.include=*
+management.endpoint.health.show-details=always
+
+# Axon Server (Event Store + bus de commandes / requetes / evenements)
+axon.axonserver.servers=${AXON_SERVER:localhost:8124}
+axon.serializer.general=jackson
+axon.serializer.events=jackson
+
+# Bases de lecture MySQL
+spring.datasource.username=${MYSQL_USER:root}
+spring.datasource.password=${MYSQL_PASSWORD:root}
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.open-in-view=false
+
+global.params.environment=dev
+
+# Securite : chaque service verifie la signature des JWT emis par Keycloak (cle publique JWK).
+# Seule l&#x27;URL JWK est configuree : l&#x27;issuer differe entre le navigateur (localhost:8180)
+# et le reseau Docker (keycloak:8080).
+spring.security.oauth2.resourceserver.jwt.jwk-set-uri=${KEYCLOAK_JWK_URI:http://localhost:8180/realms/ecom-realm/protocol/openid-connect/certs}</code></pre>
+<figure><img src="../screenshots/06-config-server.png" style="max-width:100%"><figcaption>Figure 13 — Configuration d&#x27;order-service servie par le config-service (fichier spécifique + fichier commun)</figcaption></figure>
+<h3>Gateway Service</h3>
+<p>La Gateway utilise des routes dynamiques basées sur Eureka : <code>http://localhost:8888/ORDER-SERVICE/queries/orders</code>
+est routé vers <code>lb://ORDER-SERVICE</code> avec répartition de charge. Le CORS est géré une seule fois, à l'entrée du système ;
+la Gateway relaie l'en-tête <code>Authorization</code> et chaque service vérifie lui-même le token (défense en profondeur).</p>
+<pre class="code"><code>spring.cloud.gateway.server.webflux.discovery.locator.enabled=true
+
+# CORS gere une seule fois, a l&#x27;entree du systeme
+spring.cloud.gateway.server.webflux.globalcors.add-to-simple-url-handler-mapping=true
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowed-origins=${FRONT_ORIGIN:http://localhost:4200}
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowed-methods=*
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowed-headers=*
+spring.cloud.gateway.server.webflux.default-filters[0]=DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST</code></pre>
+</section>
+
+<section>
+<h2>Real time data analytics avec Kafka Streams</h2>
+<p>Un processeur d'événements Axon dédié (<code>OrderKafkaPublisher</code>) publie chaque commande créée sur le topic
+<code>orders-topic</code>. Il appartient à un groupe de traitement distinct de la projection : la publication Kafka et la base de
+lecture avancent indépendamment.</p>
+<pre class="code"><code>@EventHandler
+public void on(OrderCreatedEvent event) {
+    double total = event.lines().stream()
+            .mapToDouble(l -&gt; l.quantity() * l.unitPrice() * (1 - l.discount() / 100))
+            .sum();
+    int items = event.lines().stream().mapToInt(OrderLineDTO::quantity).sum();
+    OrderKafkaEvent message = new OrderKafkaEvent(event.id(), event.customerId(), event.status().name(),
+            items, total, event.orderDate().toEpochMilli());
+    kafkaTemplate.send(topic, event.id(), message);
+    log.info(&quot;Order {} published to Kafka topic {} (total={})&quot;, event.id(), topic, total);
+}</code></pre>
+<div class="term"><div class="term-bar">kafka-console-consumer.sh --topic orders-topic --from-beginning</div><pre>{&quot;orderId&quot;:&quot;34c4a99d-99f8-4775-a7dc-21526de2edaa&quot;,&quot;customerId&quot;:&quot;C-001&quot;,&quot;status&quot;:&quot;CREATED&quot;,&quot;itemsCount&quot;:3,&quot;total&quot;:15675.0,&quot;timestamp&quot;:1796681964161}
+{&quot;orderId&quot;:&quot;b2dba6fc-78f5-46db-9614-cc1da8e547b4&quot;,&quot;customerId&quot;:&quot;C-003&quot;,&quot;status&quot;:&quot;CREATED&quot;,&quot;itemsCount&quot;:2,&quot;total&quot;:29000.0,&quot;timestamp&quot;:1796682225379}
+{&quot;orderId&quot;:&quot;c480f3a4-15cf-4825-97c1-ce6bbd5d4e98&quot;,&quot;customerId&quot;:&quot;C-003&quot;,&quot;status&quot;:&quot;CREATED&quot;,&quot;itemsCount&quot;:1,&quot;total&quot;:9800.0,&quot;timestamp&quot;:1796682226501}
+{&quot;orderId&quot;:&quot;372cb6a1-e4d5-42ed-a6c7-04ec3ac94ee7&quot;,&quot;customerId&quot;:&quot;C-001&quot;,&quot;status&quot;:&quot;CREATED&quot;,&quot;itemsCount&quot;:2,&quot;total&quot;:27800.0,&quot;timestamp&quot;:1796682227590}</pre></div>
+<p><b>analytics-service</b> utilise Spring Cloud Stream avec le binder Kafka Streams. Toutes les commandes sont regroupées sous
+une même clé puis agrégées sur des <b>fenêtres temporelles de 5 secondes</b> : nombre de commandes et montant total. Le
+résultat est matérialisé dans un state store interrogeable et publié sur <code>orders-analytics-topic</code>.</p>
+<pre class="code"><code>@Bean
+public Function&lt;KStream&lt;String, OrderEvent&gt;, KStream&lt;String, OrderStats&gt;&gt; ordersAnalytics() {
+    return input -&gt; input
+            .filter((key, order) -&gt; order != null)
+            .map((key, order) -&gt; KeyValue.pair(ALL_ORDERS_KEY, order.total()))
+            .groupByKey(Grouped.with(Serdes.String(), Serdes.Double()))
+            .windowedBy(TimeWindows.ofSizeWithNoGrace(WINDOW))
+            .aggregate(OrderStats::new,
+                    (key, total, stats) -&gt; stats.add(total),
+                    Materialized.&lt;String, OrderStats, WindowStore&lt;Bytes, byte[]&gt;&gt;as(STATS_STORE)
+                            .withKeySerde(Serdes.String())
+                            .withValueSerde(new JsonSerde&lt;&gt;(OrderStats.class)))
+            .toStream()
+            .map((windowedKey, stats) -&gt; {
+                stats.setWindowStart(windowedKey.window().start());
+                stats.setWindowEnd(windowedKey.window().end());
+                return KeyValue.pair(windowedKey.key(), stats);
+            })
+            .peek((key, stats) -&gt; log.info(&quot;Window [{} - {}] : {} orders, total {}&quot;,
+                    stats.getWindowStart(), stats.getWindowEnd(), stats.getCount(), stats.getTotal()));
+}</code></pre>
+<p>Deux pièges du cours ont été évités : <code>commit.interval.ms=1000</code> (sinon les résultats ne sortent qu'environ toutes les
+30 s) et une fenêtre de requête du store cohérente avec la taille de fenêtre (5 000 ms).</p>
+<div class="term"><div class="term-bar">docker logs ecom-analytics-service</div><pre>2026-12-07T22:50:47.250Z  INFO 1 --- [analytics-service] [-StreamThread-1] m.e.a.streams.OrderAnalyticsStream       : Window [1796683845000 - 1796683850000] : 1 orders, total 9800.0</pre></div>
+<p>Le contrôleur expose <code>/analytics/stream</code> (Server-Sent Events, une valeur par seconde) et <code>/analytics/history</code>.
+Le tableau de bord Angular trace le nombre et le total des commandes ; le motif « en dents de scie » correspond au passage
+d'une fenêtre de 5 secondes à la suivante pendant une simulation de commandes (<code>scripts/simulate-orders.sh</code>).</p>
+<figure><img src="../screenshots/17-front-analytics.png" style="max-width:100%"><figcaption>Figure 14 — Tableau de bord temps réel : nombre et total des commandes par fenêtre de 5 secondes</figcaption></figure>
+</section>
+
+<section>
+<h2>Application frontend Angular</h2>
+<p>Le frontend est une application Angular 21 en composants standalone, sans zone.js : l'état des pages est porté par des
+<i>signals</i>. Tous les appels passent par la Gateway ; le token est ajouté automatiquement par l'intercepteur
+<code>includeBearerTokenInterceptor</code>, limité à l'URL de la Gateway.</p>
+<pre class="code"><code>export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideKeycloak({
+      config: environment.keycloak,
+      initOptions: {
+        onLoad: &#x27;login-required&#x27;,
+        pkceMethod: &#x27;S256&#x27;,
+        checkLoginIframe: false
+      },
+      features: [withAutoRefreshToken({ onInactivityTimeout: &#x27;logout&#x27;, sessionTimeout: 30 * 60 * 1000 })],
+      providers: [AutoRefreshTokenService, UserActivityService]
+    }),
+    { provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG, useValue: [gatewayCondition] },
+    provideHttpClient(withInterceptors([includeBearerTokenInterceptor])),
+    provideRouter(routes)
+  ]
+};</code></pre>
+<table class="small">
+<tr><th>Page</th><th>Fonctionnalités</th><th>Rôle</th></tr>
+<tr><td>Accueil</td><td>indicateurs : clients, produits, ruptures, commandes, chiffre d'affaires</td><td>USER</td></tr>
+<tr><td>Clients</td><td>liste ; création, modification, suppression</td><td>USER / ADMIN</td></tr>
+<tr><td>Produits</td><td>filtre par catégorie ; création produit et catégorie, réapprovisionnement, changement d'état</td><td>USER / ADMIN</td></tr>
+<tr><td>Commandes</td><td>liste filtrable, détail des lignes, transitions de statut autorisées</td><td>USER / ADMIN</td></tr>
+<tr><td>Nouvelle commande</td><td>formulaire réactif à lignes dynamiques, total estimé</td><td>USER</td></tr>
+<tr><td>Analytics</td><td>graphique temps réel (SSE + Chart.js)</td><td>ADMIN</td></tr>
+</table>
+<figure><img src="../screenshots/11-front-home.png" style="max-width:100%"><figcaption>Figure 15 — Page d&#x27;accueil après authentification (utilisateur admin)</figcaption></figure>
+<figure><img src="../screenshots/15-front-new-order.png" style="max-width:100%"><figcaption>Figure 16 — Création d&#x27;une commande à deux lignes avec remise</figcaption></figure>
+<figure><img src="../screenshots/14-front-orders.png" style="max-width:100%"><figcaption>Figure 17 — Liste des commandes : statuts, détail des lignes et actions selon la machine à états</figcaption></figure>
+<p>Comme <code>EventSource</code> ne permet pas d'envoyer d'en-tête <code>Authorization</code>, le service Angular rafraîchit le
+token puis le passe dans le paramètre <code>access_token</code>, accepté uniquement par analytics-service :</p>
+<pre class="code"><code>stream(): Observable&lt;OrderStats&gt; {
+  return new Observable&lt;OrderStats&gt;(subscriber =&gt; {
+    let source: EventSource | undefined;
+    let closed = false;
+    const open = async () =&gt; {
+      const token = await this.auth.freshToken();
+      if (closed) return;
+      source = new EventSource(`${environment.gatewayUrl}/ANALYTICS-SERVICE/analytics/stream?access_token=${token}`);
+      source.onmessage = ev =&gt; subscriber.next(JSON.parse(ev.data));
+      source.onerror = () =&gt; {   // token expire ou service redemarre : on se reconnecte
+        source?.close();
+        if (!closed) setTimeout(open, 2000);
+      };
+    };
+    open();
+    return () =&gt; { closed = true; source?.close(); };
+  });
+}</code></pre>
+</section>
+
+<section>
+<h2>Sécurité OAuth2 / OIDC avec Keycloak</h2>
+<p>Keycloak est lancé avec import automatique du realm <code>ecom-realm</code> (<code>keycloak/ecom-realm-realm.json</code>) :
+rôles <code>ADMIN</code> et <code>USER</code>, client public <code>ecom-front</code> (Authorization Code + PKCE S256) et deux
+utilisateurs de test (<code>admin</code> et <code>user1</code>).</p>
+<div class="cols">
+<div><figure><img src="../screenshots/09-keycloak-users.png" style="max-width:100%"><figcaption>Figure 18 — Utilisateurs du realm ecom-realm</figcaption></figure></div>
+<div><figure><img src="../screenshots/08-keycloak-roles.png" style="max-width:100%"><figcaption>Figure 19 — Rôles du realm</figcaption></figure></div>
+</div>
+<figure><img src="../screenshots/10-keycloak-login.png" style="max-width:80%"><figcaption>Figure 20 — Redirection du frontend vers la page de connexion Keycloak (PKCE)</figcaption></figure>
+<h3>Micro-services Resource Server</h3>
+<p>Chaque micro-service est un Resource Server stateless : il vérifie la signature RSA du JWT grâce aux clés publiques
+(JWK) de Keycloak. Seule l'URL JWK est configurée, car l'émetteur du token diffère entre le navigateur
+(<code>localhost:8180</code>) et le réseau Docker (<code>keycloak:8080</code>).</p>
+<pre class="code"><code>public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    return http
+            .sessionManagement(sm -&gt; sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .csrf(csrf -&gt; csrf.disable())
+            // CORS est gere une seule fois par la gateway
+            .cors(cors -&gt; cors.disable())
+            .authorizeHttpRequests(ar -&gt; ar
+                    .requestMatchers(&quot;/actuator/**&quot;, &quot;/swagger-ui/**&quot;, &quot;/swagger-ui.html&quot;, &quot;/v3/api-docs/**&quot;).permitAll()
+                    .requestMatchers(HttpMethod.GET, &quot;/queries/**&quot;).hasAnyAuthority(&quot;USER&quot;, &quot;ADMIN&quot;)
+                    .requestMatchers(HttpMethod.POST, &quot;/commands/orders&quot;).hasAnyAuthority(&quot;USER&quot;, &quot;ADMIN&quot;)
+                    .requestMatchers(&quot;/commands/**&quot;).hasAuthority(&quot;ADMIN&quot;)
+                    .anyRequest().authenticated())
+            .oauth2ResourceServer(o2 -&gt; o2.jwt(jwt -&gt; jwt.jwtAuthenticationConverter(jwtAuthConverter)))
+            .build();
+}</code></pre>
+<pre class="code"><code>private Collection&lt;GrantedAuthority&gt; realmRoles(Jwt jwt) {
+    Map&lt;String, Object&gt; realmAccess = jwt.getClaim(&quot;realm_access&quot;);
+    if (realmAccess == null || realmAccess.get(&quot;roles&quot;) == null) return List.of();
+    @SuppressWarnings(&quot;unchecked&quot;)
+    Collection&lt;String&gt; roles = (Collection&lt;String&gt;) realmAccess.get(&quot;roles&quot;);
+    return roles.stream().map(role -&gt; (GrantedAuthority) new SimpleGrantedAuthority(role)).toList();
+}</code></pre>
+<div class="term"><div class="term-bar">Claims du token de user1 (extrait)</div><pre>{
+  &quot;iss&quot;: &quot;http://localhost:8180/realms/ecom-realm&quot;,
+  &quot;preferred_username&quot;: &quot;user1&quot;,
+  &quot;realm_access&quot;: {
+    &quot;roles&quot;: [
+      &quot;USER&quot;
+    ]
+  },
+  &quot;azp&quot;: &quot;ecom-front&quot;,
+  &quot;exp&quot;: 1796684201
+}</pre></div>
+<h3>Matrice d'accès vérifiée</h3>
+<table class="small">
+<tr><th>Endpoint</th><th>Anonyme</th><th>USER</th><th>ADMIN</th></tr>
+<tr><td>GET /queries/**</td><td>401</td><td>200</td><td>200</td></tr>
+<tr><td>POST /commands/orders</td><td>401</td><td>200</td><td>200</td></tr>
+<tr><td>Autres /commands/** (clients, produits, statut)</td><td>401</td><td>403</td><td>200</td></tr>
+<tr><td>/analytics/**</td><td>401</td><td>200</td><td>200</td></tr>
+</table>
+<div class="term"><div class="term-bar">Tests via la Gateway</div><pre>$ curl -s -o /dev/null -w &#x27;%{http_code}&#x27; localhost:8888/CUSTOMER-SERVICE/queries/customers
+401                                   # sans token
+$ curl ... -H &quot;Authorization: Bearer $USER_TOKEN&quot;  GET  /CUSTOMER-SERVICE/queries/customers
+200                                   # USER : lecture autorisee
+$ curl ... -H &quot;Authorization: Bearer $USER_TOKEN&quot;  POST /CUSTOMER-SERVICE/commands/customers
+403                                   # USER : commande reservee a ADMIN
+$ curl ... -H &quot;Authorization: Bearer $ADMIN_TOKEN&quot; POST /CUSTOMER-SERVICE/commands/customers
+193d549b-5c70-44b5-9526-7efd58016353  # ADMIN : client cree
+$ curl ... -H &quot;Authorization: Bearer $USER_TOKEN&quot;  POST /ORDER-SERVICE/commands/orders
+c2f3ec99-ffa6-4e22-a6eb-cb2a14130451  # USER : peut passer une commande</pre></div>
+<figure><img src="../screenshots/18-front-user-role.png" style="max-width:100%"><figcaption>Figure 21 — Vue d&#x27;un utilisateur USER : pas de formulaires d&#x27;administration ni de menu Analytics</figcaption></figure>
+</section>
+
+<section>
+<h2>Déploiement avec Docker Compose</h2>
+<p>Chaque service Spring possède un <code>Dockerfile</code> basé sur <code>eclipse-temurin:21-jre</code> ; le frontend est
+construit en deux étapes (Node puis Nginx). Le fichier <code>docker-compose.yml</code> décrit les 12 conteneurs, avec des
+healthchecks et des dépendances <code>condition: service_healthy</code> qui imposent l'ordre de démarrage :
+infrastructure → Discovery → Config → services → Gateway → frontend.</p>
+<pre class="code"><code>FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY target/order-service-1.0.0.jar app.jar
+EXPOSE 8083
+ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;]</code></pre>
+<pre class="code"><code>customer-service:
+  build: ./customer-service
+  container_name: ecom-customer-service
+  ports:
+    - &quot;8081:8081&quot;
+  environment: &amp;business-env
+    DISCOVERY_SERVICE_URL: http://discovery-service:8761/eureka
+    CONFIG_SERVICE_URL: http://config-service:9999
+    MYSQL_HOST: mysql
+    MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    AXON_SERVER: axon-server:8124
+    KAFKA_BROKERS: kafka:29092
+    KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecom-realm/protocol/openid-connect/certs
+  depends_on: &amp;business-deps
+    config-service:
+      condition: service_healthy
+    mysql:
+      condition: service_healthy
+    axon-server:
+      condition: service_healthy
+    keycloak:
+      condition: service_healthy
+  healthcheck:
+    test: [&quot;CMD&quot;, &quot;curl&quot;, &quot;-f&quot;, &quot;http://localhost:8081/actuator/health&quot;]
+    interval: 10s
+    retries: 15</code></pre>
+<pre class="code"><code>./mvnw clean package -DskipTests
+docker compose up -d --build</code></pre>
+<div class="term"><div class="term-bar">docker compose ps</div><pre>NAME                     IMAGE                               STATUS
+ecom-analytics-service   exam_blanc-analytics-service        Up About a minute (healthy)
+ecom-angular-front       exam_blanc-angular-front            Up 55 seconds
+ecom-axon-server         axoniq/axonserver:2026.1.8-jdk-21   Up 44 minutes (healthy)
+ecom-config-service      exam_blanc-config-service           Up About a minute (healthy)
+ecom-customer-service    exam_blanc-customer-service         Up About a minute (healthy)
+ecom-discovery-service   exam_blanc-discovery-service        Up About a minute (healthy)
+ecom-gateway-service     exam_blanc-gateway-service          Up About a minute (healthy)
+ecom-inventory-service   exam_blanc-inventory-service        Up About a minute (healthy)
+ecom-kafka               apache/kafka:3.9.1                  Up 44 minutes (healthy)
+ecom-keycloak            quay.io/keycloak/keycloak:26.4      Up 21 minutes (healthy)
+ecom-mysql               mysql:8.4                           Up 44 minutes (healthy)
+ecom-order-service       exam_blanc-order-service            Up About a minute (healthy)</pre></div>
+<figure><img src="../screenshots/20-docker-front-customers.png" style="max-width:100%"><figcaption>Figure 22 — Frontend servi par Nginx depuis le conteneur angular-front (session SSO user1)</figcaption></figure>
+</section>
+
+<section>
+<h2>Tests, démarche de travail et conclusion</h2>
+<h3>Tests automatisés</h3>
+<p>Les agrégats sont testés avec les fixtures d'Axon (<i>given</i> des événements passés, <i>when</i> une commande,
+<i>expect</i> les événements produits ou une exception) ; la topologie Kafka Streams est testée avec
+<code>TopologyTestDriver</code>, sans broker.</p>
+<pre class="code"><code>void createdOrderCannotBeDeliveredDirectly() {
+    fixture.given(created)
+            .when(new ChangeOrderStatusCommand(&quot;O1&quot;, OrderStatus.DELIVERED))
+            .expectException(IllegalOrderStatusTransitionException.class);
+}</code></pre>
+<pre class="code"><code>Instant t0 = Instant.parse(&quot;2026-12-07T10:00:00Z&quot;);
+in.pipeInput(&quot;o1&quot;, new OrderEvent(&quot;o1&quot;, &quot;C1&quot;, &quot;CREATED&quot;, 1, 100, 0), t0);
+in.pipeInput(&quot;o2&quot;, new OrderEvent(&quot;o2&quot;, &quot;C1&quot;, &quot;CREATED&quot;, 1, 50, 0), t0.plusSeconds(2));
+in.pipeInput(&quot;o3&quot;, new OrderEvent(&quot;o3&quot;, &quot;C2&quot;, &quot;CREATED&quot;, 1, 10, 0), t0.plusSeconds(6));
+
+List&lt;OrderStats&gt; results = out.readValuesToList();
+OrderStats firstWindow = results.get(1);
+assertThat(firstWindow.getCount()).isEqualTo(2);
+assertThat(firstWindow.getTotal()).isEqualTo(150.0);
+OrderStats secondWindow = results.get(2);
+assertThat(secondWindow.getCount()).isEqualTo(1);
+assertThat(secondWindow.getWindowStart()).isEqualTo(t0.plusSeconds(5).toEpochMilli());</code></pre>
+<div class="term"><div class="term-bar">./mvnw test</div><pre>[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS</pre></div>
+<h3>Démarche et historique Git</h3>
+<p>Le projet a été construit par incréments testés, dans l'ordre : conception, module partagé, infrastructure, services
+métier (Command puis Query), services techniques, analytique, sécurité, frontend, conteneurisation. Chaque étape a été compilée,
+lancée et vérifiée (fichiers <code>http/*.http</code>, Swagger, consoles Axon / Eureka / Kafka) avant d'être commitée.</p>
+<table class="small git">
+<tr><th style="width:18%">Commit</th><th>Message</th></tr>
+<tr><td><code>6b90a67</code></td><td>Initialize project with parent POM and architecture design</td></tr><tr><td><code>ef71ce6</code></td><td>Add core-api module with shared commands, events and queries</td></tr><tr><td><code>3b08764</code></td><td>Add docker compose for Axon Server, Kafka and MySQL</td></tr><tr><td><code>c4c58c2</code></td><td>Add customer-service command side with event-sourced aggregate</td></tr><tr><td><code>941398d</code></td><td>Add customer-service query side with MySQL projection</td></tr><tr><td><code>fdca8de</code></td><td>Add inventory-service command side for categories and products</td></tr><tr><td><code>0306550</code></td><td>Add inventory-service query side and validation error messages</td></tr><tr><td><code>b2e3a73</code></td><td>Add order-service command side with status lifecycle and validation</td></tr><tr><td><code>3baa8f5</code></td><td>Add order-service query side and stock reservation on order creation</td></tr><tr><td><code>28c5e10</code></td><td>Publish created orders to Kafka orders-topic</td></tr><tr><td><code>e6fa4db</code></td><td>Add analytics-service computing order count and total per 5s window</td></tr><tr><td><code>e4cd01d</code></td><td>Add Eureka discovery and config server with externalized configuration</td></tr><tr><td><code>37b7d0c</code></td><td>Add gateway-service with dynamic Eureka routes and global CORS</td></tr><tr><td><code>51acd5e</code></td><td>Secure services with Keycloak OAuth2 resource server and realm roles</td></tr><tr><td><code>e4f3bf1</code></td><td>Add Angular front with Keycloak PKCE login and gateway services</td></tr><tr><td><code>1e96c7e</code></td><td>Add customers, products, orders and real time analytics pages</td></tr><tr><td><code>1afdcfe</code></td><td>Improve order actions labels and analytics chart layout</td></tr><tr><td><code>1044798</code></td><td>Dockerize all services and add full docker compose deployment</td></tr><tr><td><code>3195a46</code></td><td>Document architecture, deployment and add screenshots</td></tr><tr><td><code>7780a66</code></td><td>Add architecture, class and sequence diagrams</td></tr>
+</table>
+<h3>Difficultés rencontrées</h3>
+<ul>
+  <li><b>Réponses de requêtes Axon</b> : listes désérialisées en <code>LinkedHashMap</code> → sérialiseur de messages Jackson avec typage par défaut.</li>
+  <li><b>SSE et JWT</b> : <code>EventSource</code> n'envoie pas d'en-tête → token en paramètre d'URL, accepté uniquement par analytics-service.</li>
+  <li><b>Issuer différent entre navigateur et Docker</b> : validation par URL JWK uniquement.</li>
+  <li><b>Consistance éventuelle</b> : après une commande, la projection est mise à jour de façon asynchrone ; le frontend relit la partie Query après un court délai.</li>
+  <li><b>Import du realm Keycloak 26</b> : le fichier doit s'appeler <code>&lt;realm&gt;-realm.json</code>.</li>
+</ul>
+<h3>Conclusion</h3>
+<p>Le système répond aux onze questions de l'énoncé : architecture et diagramme de classes, Axon Server et Kafka déployés,
+trois micro-services CQRS / Event Sourcing (clients, inventaire, commandes) dont les parties Command et Query sont
+indépendantes, services techniques Spring Cloud, analytique temps réel avec Kafka Streams sur des fenêtres de 5 secondes,
+frontend Angular, sécurité OAuth2 / OIDC avec Keycloak et déploiement complet avec Docker Compose.</p>
+<p>L'Event Store apporte un historique complet et auditable de chaque client, produit et commande, et la séparation
+Command / Query permet de faire évoluer et de mettre à l'échelle la lecture indépendamment de l'écriture, au prix d'une
+consistance éventuelle et d'un code plus volumineux.</p>
+<h3>Perspectives</h3>
+<ul>
+  <li>Saga Axon pour compenser la réservation de stock lors de l'annulation d'une commande.</li>
+  <li>Snapshots d'agrégats et rejeu des projections à partir de l'Event Store.</li>
+  <li>Déploiement séparé des parties Command et Query de chaque service, et orchestration Kubernetes.</li>
+  <li>Observabilité : tracing distribué (Micrometer + Zipkin), métriques Prometheus / Grafana.</li>
+</ul>
+</section>
+</body></html>
